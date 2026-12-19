@@ -98,7 +98,7 @@ NeuroCap/
 - Transfer learning EEGNet (3 strategies: full fine-tuning, feature extraction, layer replacement)
 - Baseline classifiers: SVR, Random Forest, XGBoost, LightGBM (feat15 / feat78 × sans/avec SMOTE)
 - **Production models:** EEGNet DL FULL (concentration, AUC LOSO = 0.751) · EEGNet TL-LayerReplacement FULL (stress, AUC LOSO = 0.607, ⚠ conditional) — continuous 0–10 regression
-- Nightly automated per-patient fine-tuning (APScheduler) of the EEGNet FC head
+- Automatic per-patient fine-tuning of the EEGNet FC head, triggered once enough patient data (EEG epochs) is collected (APScheduler)
 
 ### Internationalisation
 - Full i18n via react-i18next: **French**, **English**, **Arabic** (RTL support)
@@ -179,7 +179,7 @@ src/
 | `Regression/DL/EEGNet/conc/` | EEGNet DL FULL | **0.751** | ✅ Production |
 | `Regression/TL/EEGNet_LayerReplacement/stress/` | EEGNet TL-LR FULL | **0.607** | ⚠️ Conditional |
 | `Regression/Baseline/feat78/` (+ `_smote/`) | LightGBM (conc 0.676) · RF (stress 0.668) | 0.668–0.676 | ML reference |
-| `personal/` | `patient_{id8}_{task}_v{n}.pt` — EEGNet fine-tuned per patient | — | Nightly fine-tuning |
+| `personal/` | `patient_{id8}_{task}_v{n}.pt` — EEGNet fine-tuned per patient | — | Automatic fine-tuning |
 
 > **Production models:** `EEGNet_conc_FULL_best.pt` (concentration, AUC = 0.751) · `EEGNet_LR_stress_FULL_best.pt` (stress, AUC = 0.607) — continuous 0–10 regression, strict LOSO (Leave-One-Subject-Out) validation.
 
@@ -192,7 +192,7 @@ Every module has its own README with the level of detail that belongs there — 
 | Area | File | Covers |
 |---|---|---|
 | **Backend** | [`app/Backend/README.md`](app/Backend/README.md) | Full API reference, service architecture, env vars, WebSocket protocol, fine-tuning |
-| **Fine-tuning service** | [`app/Backend/app/services/finetune/README.md`](app/Backend/app/services/finetune/README.md) | Nightly EEGNet personalisation — triggers, activity rules, checkpoints |
+| **Fine-tuning service** | [`app/Backend/app/services/finetune/README.md`](app/Backend/app/services/finetune/README.md) | Automatic EEGNet personalisation — triggers, activity rules, checkpoints |
 | **Frontend** | [`app/Frontend/README.md`](app/Frontend/README.md) | Pages, components, routing table, role-based navigation, i18n, theming |
 | **Database** | [`app/Database/README.md`](app/Database/README.md) | Supabase schema, tables, migrations, RLS |
 | **Docker** | [`docker/README.md`](docker/README.md) | Docker Compose deployment |
@@ -323,7 +323,7 @@ Epochs
         ▼  Thompson Sampling → sélection modalité feedback optimale
     Neurofeedback temps réel  {audio · image · vidéo · brain-state · mini-jeu}
         │
-        ▼  Rapport session + fine-tuning EEGNet personnalisé (nightly, APScheduler)
+        ▼  Rapport session + fine-tuning EEGNet personnalisé (automatique, dès assez d'epochs patient, APScheduler)
              patient_{id8}_{task}_v{n}.pt  →  modèle individuel (couche FC réentraînée)
 ```
 
@@ -383,7 +383,7 @@ Epochs
 **Backend**
 - **Web application backend** (`app/Backend/`) — FastAPI architecture, all REST routes, Supabase database integration
 - **Authentication system** (`app/Backend/app/core/security.py`, `routes/auth.py`) — JWT auth (access + refresh tokens), email verification (Brevo SMTP), password strength validation, brute-force protection, audit logging, consent flow
-- **EEGNet DualClassifier** (`app/Backend/app/services/eeg/dsp/dual_classifier.py`) — integration of trained EEGNet models (concentration AUC 0.751 · stress AUC 0.607), continuous 0–100 regression, sigmoid normalisation, nightly personal fine-tuning (APScheduler)
+- **EEGNet DualClassifier** (`app/Backend/app/services/eeg/dsp/dual_classifier.py`) — integration of trained EEGNet models (concentration AUC 0.751 · stress AUC 0.607), continuous 0–100 regression, sigmoid normalisation, automatic personal fine-tuning triggered once enough patient epochs are collected (APScheduler)
 - **RAG assistant NeuroCoach — backend** (`Assistant_rag/`, `app/Backend/app/services/rag_service.py`) — semantic knowledge base, BM25 + Ollama embeddings, DeepSeek/Groq/Ollama LLM cascade, patient-context assembly, `/explain` endpoint
 - **Protocol & recommendation engines** (`app/Backend/app/services/protocol_engine.py`, `media_recommendation.py`) — 15-session adaptive protocol engine, Thompson Sampling persisted in Supabase, media recommendation engine
 - **Admin & audit system** (`app/Backend/app/routes/admin.py`) — user/role management, system settings, audit log
