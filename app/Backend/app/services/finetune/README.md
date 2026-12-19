@@ -1,6 +1,6 @@
 # Fine-tuning automatique — NeuroCap v3.0
 
-Service de personnalisation IA nocturne : adapte les deux modèles EEGNet de production (concentration + stress) à chaque patient, via les epochs EEG haute-confiance collectées au fil du temps.
+Service de personnalisation IA automatique : adapte les deux modèles EEGNet de production (concentration + stress) à chaque patient, via les epochs EEG haute-confiance collectées au fil du temps.
 
 ---
 
