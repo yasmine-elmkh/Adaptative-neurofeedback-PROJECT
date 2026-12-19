@@ -96,7 +96,7 @@ Neurofeedback sessions and their per-block EEG events (concentration, stress, TB
 Analysis reports saved after a file analysis (`/api/eeg/analyze_file`) or a live session. Contains the statistical summary + JSON epoch table.
 
 ### `training_epochs`
-High-confidence epochs (≥ 0.85) captured during file/live analysis, including the raw filtered samples (`epoch_filtered`) needed to fine-tune EEGNet, plus the concentration/stress scores. Used as the personalisation data for nightly fine-tuning.
+High-confidence epochs (≥ 0.85) captured during file/live analysis, including the raw filtered samples (`epoch_filtered`) needed to fine-tune EEGNet, plus the concentration/stress scores. Used as the personalisation data for automatic fine-tuning.
 
 ### `finetuning_jobs`
 History of every automated fine-tuning run: trigger type, epochs used, loss before/after, checkpoint path.
