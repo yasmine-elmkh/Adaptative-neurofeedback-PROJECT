@@ -1,7 +1,7 @@
 # NeuroCap Backend — FastAPI v3.0
 
 Asynchronous REST + WebSocket API for the NeuroCap EEG neurofeedback platform.
-Real-time EEG pipeline (ESP32 → DSP → EEGNet DualClassifier) + 15-session adaptive protocol engine + media recommendation engine + NeuroCoach RAG assistant + automated nightly fine-tuning.
+Real-time EEG pipeline (ESP32 → DSP → EEGNet DualClassifier) + 15-session adaptive protocol engine + media recommendation engine + NeuroCoach RAG assistant + automatic per-patient fine-tuning.
 
 ---
 
@@ -41,7 +41,7 @@ Real-time EEG pipeline (ESP32 → DSP → EEGNet DualClassifier) + 15-session ad
 | Real-time | WebSocket `/ws/eeg` (signal + epochs + electrode) and `/api/feedback/ws/{session_id}` |
 | DSP | NumPy, SciPy, MNE, PyWavelets |
 | ML — production | EEGNet DualClassifier (concentration AUC 0.751 · stress AUC 0.607), continuous 0–100 regression |
-| Fine-tuning | Per-patient EEGNet FC head, retrained nightly (APScheduler) |
+| Fine-tuning | Per-patient EEGNet FC head, retrained automatically once enough patient epochs are collected (APScheduler) |
 | RAG generation | DeepSeek API → Groq (Llama 3.3 70B) → local Ollama — resilient LLM cascade |
 | Scheduler | APScheduler AsyncIOScheduler (02:00 UTC), optional dependency |
 | Config | python-dotenv, centralised `Settings` singleton |
@@ -92,8 +92,8 @@ app/Backend/
 │       │   └── recording/csv_handler.py
 │       ├── finetune/                  # see app/Backend/app/services/finetune/README.md
 │       │   ├── conditions.py          # Activity rules + trigger thresholds (v1/v2/drift/maintenance)
-│       │   ├── runner.py              # Nightly EEGNet FC fine-tuning per patient
-│       │   └── scheduler.py           # APScheduler nightly job (lazy import, optional)
+│       │   ├── runner.py              # Automatic EEGNet FC fine-tuning per patient
+│       │   └── scheduler.py           # APScheduler fine-tuning check (lazy import, optional)
 │       ├── protocol_engine.py         # 15-session protocol: phases, paliers, adaptive thresholds, early-stop
 │       ├── protocol_progress_service.py # Calendar progress tracking (user_protocol_progress)
 │       ├── calibration_service.py     # Session-1 calibration: IAPF, ERD, TBR, cognitive profile A/B/C
@@ -126,7 +126,7 @@ source venv/bin/activate       # Linux / macOS
 
 pip install -r requirements.txt
 
-# Optional — enables nightly automated fine-tuning
+# Optional — enables automatic fine-tuning
 pip install APScheduler
 
 cp .env.example .env
